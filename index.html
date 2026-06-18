@@ -1,0 +1,1181 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>智风运维 - 风电智能运维平台</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+tailwind.config = {
+    theme: {
+        extend: {
+            colors: {
+                'wind-dark': '#0a1628',
+                'wind-darker': '#06101f',
+                'wind-card': '#0f2138',
+                'wind-border': '#1a3a5c',
+                'wind-accent': '#00d4ff',
+                'wind-accent-dim': '#0a7a9e',
+                'wind-success': '#00e676',
+                'wind-warning': '#ffab40',
+                'wind-danger': '#ff5252',
+                'wind-text': '#e0f2ff',
+                'wind-text-dim': '#7a9cc6',
+            },
+            fontFamily: {
+                'sans': ['Inter', 'PingFang SC', 'Microsoft YaHei', 'sans-serif'],
+            },
+            animation: {
+                'spin-slow': 'spin 8s linear infinite',
+                'pulse-glow': 'pulse-glow 2s ease-in-out infinite',
+                'scan': 'scan 3s ease-in-out infinite',
+                'fade-in': 'fade-in 0.5s ease-out',
+                'slide-up': 'slide-up 0.4s ease-out',
+            },
+            keyframes: {
+                'pulse-glow': {
+                    '0%, 100%': { opacity: '1', boxShadow: '0 0 20px rgba(0, 212, 255, 0.5)' },
+                    '50%': { opacity: '0.7', boxShadow: '0 0 40px rgba(0, 212, 255, 0.8)' },
+                },
+                'scan': {
+                    '0%, 100%': { transform: 'translateY(0)', opacity: '0.3' },
+                    '50%': { transform: 'translateY(100%)', opacity: '1' },
+                },
+                'fade-in': {
+                    '0%': { opacity: '0' },
+                    '100%': { opacity: '1' },
+                },
+                'slide-up': {
+                    '0%': { transform: 'translateY(20px)', opacity: '0' },
+                    '100%': { transform: 'translateY(0)', opacity: '1' },
+                },
+            }
+        }
+    }
+}
+</script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+    body {
+        font-family: 'Inter', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+        background: linear-gradient(135deg, #06101f 0%, #0a1628 50%, #0f2138 100%);
+        background-attachment: fixed;
+        overflow-x: hidden;
+    }
+    
+    /* Glassmorphism cards */
+    .glass-card {
+        background: rgba(15, 33, 56, 0.6);
+        backdrop-filter: blur(20px);
+        -webkit-backdrop-filter: blur(20px);
+        border: 1px solid rgba(26, 58, 92, 0.5);
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+    }
+    
+    .glass-card-hover:hover {
+        background: rgba(15, 33, 56, 0.8);
+        border-color: rgba(0, 212, 255, 0.3);
+        transform: translateY(-2px);
+        transition: all 0.3s ease;
+    }
+    
+    /* Custom scrollbar */
+    ::-webkit-scrollbar {
+        width: 6px;
+        height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+        background: rgba(10, 22, 40, 0.5);
+    }
+    ::-webkit-scrollbar-thumb {
+        background: rgba(0, 212, 255, 0.3);
+        border-radius: 3px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+        background: rgba(0, 212, 255, 0.5);
+    }
+    
+    /* Wind turbine animation */
+    .turbine-blade {
+        transform-origin: center;
+        animation: spin-slow 8s linear infinite;
+    }
+    
+    /* Data flow animation */
+    .data-flow {
+        position: relative;
+        overflow: hidden;
+    }
+    .data-flow::after {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(90deg, transparent, rgba(0, 212, 255, 0.2), transparent);
+        animation: data-flow 2s linear infinite;
+    }
+    @keyframes data-flow {
+        0% { left: -100%; }
+        100% { left: 100%; }
+    }
+    
+    /* Defect marker pulse */
+    .defect-marker {
+        animation: defect-pulse 1.5s ease-in-out infinite;
+    }
+    @keyframes defect-pulse {
+        0%, 100% { transform: scale(1); opacity: 1; }
+        50% { transform: scale(1.3); opacity: 0.6; }
+    }
+    
+    /* AI typing effect */
+    .typing-cursor::after {
+        content: '|';
+        animation: blink 1s infinite;
+        color: #00d4ff;
+    }
+    @keyframes blink {
+        0%, 50% { opacity: 1; }
+        51%, 100% { opacity: 0; }
+    }
+    
+    /* Grid background */
+    .grid-bg {
+        background-image: 
+            linear-gradient(rgba(0, 212, 255, 0.03) 1px, transparent 1px),
+            linear-gradient(90deg, rgba(0, 212, 255, 0.03) 1px, transparent 1px);
+        background-size: 40px 40px;
+    }
+    
+    /* Glow effects */
+    .glow-blue {
+        box-shadow: 0 0 20px rgba(0, 212, 255, 0.3);
+    }
+    .glow-green {
+        box-shadow: 0 0 20px rgba(0, 230, 118, 0.3);
+    }
+    .glow-orange {
+        box-shadow: 0 0 20px rgba(255, 171, 64, 0.3);
+    }
+    .glow-red {
+        box-shadow: 0 0 20px rgba(255, 82, 82, 0.3);
+    }
+    
+    /* Status indicator */
+    .status-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        display: inline-block;
+        margin-right: 8px;
+    }
+    
+    /* Progress bar */
+    .progress-bar {
+        height: 4px;
+        background: rgba(26, 58, 92, 0.5);
+        border-radius: 2px;
+        overflow: hidden;
+    }
+    .progress-fill {
+        height: 100%;
+        border-radius: 2px;
+        transition: width 0.5s ease;
+    }
+    
+    /* Robot path animation */
+    .robot-path {
+        stroke-dasharray: 5, 5;
+        animation: dash 1s linear infinite;
+    }
+    @keyframes dash {
+        to { stroke-dashoffset: -10; }
+    }
+    
+    /* Nav item active */
+    .nav-item-active {
+        background: linear-gradient(90deg, rgba(0, 212, 255, 0.15), transparent);
+        border-left: 3px solid #00d4ff;
+    }
+    
+    /* Tooltip */
+    .tooltip {
+        position: relative;
+    }
+    .tooltip:hover::after {
+        content: attr(data-tooltip);
+        position: absolute;
+        bottom: 100%;
+        left: 50%;
+        transform: translateX(-50%);
+        background: rgba(10, 22, 40, 0.95);
+        color: #e0f2ff;
+        padding: 6px 12px;
+        border-radius: 6px;
+        font-size: 12px;
+        white-space: nowrap;
+        border: 1px solid rgba(0, 212, 255, 0.3);
+        z-index: 100;
+    }
+</style>
+</head>
+<body class="text-wind-text min-h-screen">
+
+<!-- Top Navigation Bar -->
+<nav class="glass-card fixed top-0 left-0 right-0 z-50 h-16 flex items-center justify-between px-6 border-b border-wind-border">
+    <div class="flex items-center space-x-4">
+        <div class="flex items-center space-x-3">
+            <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-wind-accent to-wind-accent-dim flex items-center justify-center glow-blue">
+                <i class="fas fa-wind text-white text-xl"></i>
+            </div>
+            <div>
+                <h1 class="text-lg font-bold text-white">智风运维</h1>
+                <p class="text-xs text-wind-text-dim">风电智能运维平台 v3.2</p>
+            </div>
+        </div>
+    </div>
+    
+    <div class="flex items-center space-x-6">
+        <!-- System Status -->
+        <div class="flex items-center space-x-4 text-sm">
+            <div class="flex items-center">
+                <span class="status-dot bg-wind-success glow-green"></span>
+                <span class="text-wind-text-dim">系统正常</span>
+            </div>
+            <div class="flex items-center">
+                <i class="fas fa-satellite-dish text-wind-accent mr-2"></i>
+                <span class="text-wind-text-dim">数据连接</span>
+                <span class="ml-1 text-wind-success">在线</span>
+            </div>
+        </div>
+        
+        <!-- Time -->
+        <div class="text-sm text-wind-text-dim" id="current-time">--:--:--</div>
+        
+        <!-- Notifications -->
+        <button class="relative w-10 h-10 rounded-lg hover:bg-wind-card transition-colors flex items-center justify-center">
+            <i class="fas fa-bell text-wind-text-dim"></i>
+            <span class="absolute top-1 right-1 w-2 h-2 bg-wind-danger rounded-full"></span>
+        </button>
+        
+        <!-- User -->
+        <div class="flex items-center space-x-3">
+            <div class="w-9 h-9 rounded-full bg-gradient-to-br from-wind-accent to-wind-accent-dim flex items-center justify-center">
+                <i class="fas fa-user text-white text-sm"></i>
+            </div>
+            <div class="text-sm">
+                <p class="text-white font-medium">运维工程师</p>
+                <p class="text-xs text-wind-text-dim">华北区域中心</p>
+            </div>
+        </div>
+    </div>
+</nav>
+
+<!-- Main Layout -->
+<div class="flex pt-16 min-h-screen">
+    
+    <!-- Left Sidebar -->
+    <aside class="w-64 glass-card fixed left-0 top-16 bottom-0 border-r border-wind-border overflow-y-auto z-40">
+        <div class="p-4">
+            <!-- Navigation -->
+            <div class="mb-6">
+                <p class="text-xs text-wind-text-dim uppercase tracking-wider mb-3 px-3">主要功能</p>
+                <nav class="space-y-1">
+                    <a href="#" class="nav-item-active flex items-center px-3 py-2.5 rounded-lg text-sm transition-colors">
+                        <i class="fas fa-chart-line w-5 text-wind-accent"></i>
+                        <span class="ml-3 text-white font-medium">实时监控</span>
+                    </a>
+                    <a href="#" class="flex items-center px-3 py-2.5 rounded-lg text-sm text-wind-text-dim hover:bg-wind-card hover:text-white transition-colors">
+                        <i class="fas fa-robot w-5"></i>
+                        <span class="ml-3">爬壁机器人</span>
+                        <span class="ml-auto bg-wind-accent text-wind-dark text-xs px-1.5 py-0.5 rounded">3</span>
+                    </a>
+                    <a href="#" class="flex items-center px-3 py-2.5 rounded-lg text-sm text-wind-text-dim hover:bg-wind-card hover:text-white transition-colors">
+                        <i class="fas fa-search-location w-5"></i>
+                        <span class="ml-3">缺陷定位</span>
+                    </a>
+                    <a href="#" class="flex items-center px-3 py-2.5 rounded-lg text-sm text-wind-text-dim hover:bg-wind-card hover:text-white transition-colors">
+                        <i class="fas fa-brain w-5"></i>
+                        <span class="ml-3">AI诊断报告</span>
+                    </a>
+                    <a href="#" class="flex items-center px-3 py-2.5 rounded-lg text-sm text-wind-text-dim hover:bg-wind-card hover:text-white transition-colors">
+                        <i class="fas fa-clipboard-list w-5"></i>
+                        <span class="ml-3">运维工单</span>
+                    </a>
+                    <a href="#" class="flex items-center px-3 py-2.5 rounded-lg text-sm text-wind-text-dim hover:bg-wind-card hover:text-white transition-colors">
+                        <i class="fas fa-database w-5"></i>
+                        <span class="ml-3">数据资产</span>
+                    </a>
+                </nav>
+            </div>
+            
+            <!-- Wind Farm List -->
+            <div>
+                <p class="text-xs text-wind-text-dim uppercase tracking-wider mb-3 px-3">风电场列表</p>
+                <div class="space-y-2">
+                    <div class="glass-card-hover p-3 rounded-lg cursor-pointer border border-wind-border">
+                        <div class="flex items-center justify-between mb-1">
+                            <span class="text-sm font-medium text-white">张家口风电场</span>
+                            <span class="status-dot bg-wind-success"></span>
+                        </div>
+                        <div class="flex items-center justify-between text-xs text-wind-text-dim">
+                            <span>48台机组</span>
+                            <span>运行中 46</span>
+                        </div>
+                    </div>
+                    <div class="glass-card-hover p-3 rounded-lg cursor-pointer border border-wind-border">
+                        <div class="flex items-center justify-between mb-1">
+                            <span class="text-sm font-medium text-white">承德风电场</span>
+                            <span class="status-dot bg-wind-warning"></span>
+                        </div>
+                        <div class="flex items-center justify-between text-xs text-wind-text-dim">
+                            <span>36台机组</span>
+                            <span>运行中 34</span>
+                        </div>
+                    </div>
+                    <div class="glass-card-hover p-3 rounded-lg cursor-pointer border border-wind-border">
+                        <div class="flex items-center justify-between mb-1">
+                            <span class="text-sm font-medium text-white">内蒙古风电场</span>
+                            <span class="status-dot bg-wind-success"></span>
+                        </div>
+                        <div class="flex items-center justify-between text-xs text-wind-text-dim">
+                            <span>72台机组</span>
+                            <span>运行中 71</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </aside>
+    
+    <!-- Main Content -->
+    <main class="flex-1 ml-64 p-6 grid-bg">
+        
+        <!-- Page Header -->
+        <div class="mb-6 animate-fade-in">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h2 class="text-2xl font-bold text-white mb-1">实时监控中心</h2>
+                    <p class="text-sm text-wind-text-dim">张家口风电场 · 当前共48台机组 · 最后更新: <span id="last-update">刚刚</span></p>
+                </div>
+                <div class="flex items-center space-x-3">
+                    <button class="px-4 py-2 rounded-lg glass-card text-sm text-wind-text-dim hover:text-white transition-colors flex items-center">
+                        <i class="fas fa-download mr-2"></i>
+                        导出报告
+                    </button>
+                    <button class="px-4 py-2 rounded-lg bg-gradient-to-r from-wind-accent to-wind-accent-dim text-white text-sm font-medium hover:opacity-90 transition-opacity flex items-center glow-blue">
+                        <i class="fas fa-plus mr-2"></i>
+                        新建巡检任务
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Top Stats Cards -->
+        <div class="grid grid-cols-4 gap-4 mb-6">
+            <div class="glass-card glass-card-hover rounded-2xl p-5 animate-slide-up">
+                <div class="flex items-center justify-between mb-3">
+                    <div class="w-12 h-12 rounded-xl bg-wind-success bg-opacity-20 flex items-center justify-center">
+                        <i class="fas fa-bolt text-wind-success text-xl"></i>
+                    </div>
+                    <span class="text-xs text-wind-success bg-wind-success bg-opacity-10 px-2 py-1 rounded-full">+2.3%</span>
+                </div>
+                <p class="text-3xl font-bold text-white mb-1">128.5<span class="text-lg text-wind-text-dim"> MW</span></p>
+                <p class="text-sm text-wind-text-dim">总发电功率</p>
+            </div>
+            
+            <div class="glass-card glass-card-hover rounded-2xl p-5 animate-slide-up" style="animation-delay: 0.1s">
+                <div class="flex items-center justify-between mb-3">
+                    <div class="w-12 h-12 rounded-xl bg-wind-accent bg-opacity-20 flex items-center justify-center">
+                        <i class="fas fa-fan text-wind-accent text-xl"></i>
+                    </div>
+                    <span class="text-xs text-wind-accent bg-wind-accent bg-opacity-10 px-2 py-1 rounded-full">95.8%</span>
+                </div>
+                <p class="text-3xl font-bold text-white mb-1">46<span class="text-lg text-wind-text-dim"> / 48</span></p>
+                <p class="text-sm text-wind-text-dim">运行机组</p>
+            </div>
+            
+            <div class="glass-card glass-card-hover rounded-2xl p-5 animate-slide-up" style="animation-delay: 0.2s">
+                <div class="flex items-center justify-between mb-3">
+                    <div class="w-12 h-12 rounded-xl bg-wind-warning bg-opacity-20 flex items-center justify-center">
+                        <i class="fas fa-exclamation-triangle text-wind-warning text-xl"></i>
+                    </div>
+                    <span class="text-xs text-wind-warning bg-wind-warning bg-opacity-10 px-2 py-1 rounded-full">待处理</span>
+                </div>
+                <p class="text-3xl font-bold text-white mb-1">7<span class="text-lg text-wind-text-dim"> 个</span></p>
+                <p class="text-sm text-wind-text-dim">缺陷预警</p>
+            </div>
+            
+            <div class="glass-card glass-card-hover rounded-2xl p-5 animate-slide-up" style="animation-delay: 0.3s">
+                <div class="flex items-center justify-between mb-3">
+                    <div class="w-12 h-12 rounded-xl bg-purple-500 bg-opacity-20 flex items-center justify-center">
+                        <i class="fas fa-robot text-purple-400 text-xl"></i>
+                    </div>
+                    <span class="text-xs text-purple-400 bg-purple-500 bg-opacity-10 px-2 py-1 rounded-full">作业中</span>
+                </div>
+                <p class="text-3xl font-bold text-white mb-1">3<span class="text-lg text-wind-text-dim"> 台</span></p>
+                <p class="text-sm text-wind-text-dim">爬壁机器人</p>
+            </div>
+        </div>
+        
+        <!-- Main Grid -->
+        <div class="grid grid-cols-12 gap-6 mb-6">
+            
+            <!-- Wind Turbine 3D Visualization -->
+            <div class="col-span-8 glass-card rounded-2xl p-6 animate-slide-up" style="animation-delay: 0.4s">
+                <div class="flex items-center justify-between mb-4">
+                    <div>
+                        <h3 class="text-lg font-semibold text-white">风机结构可视化</h3>
+                        <p class="text-sm text-wind-text-dim">机组 #WT-024 · 塔高80m · 叶轮直径120m</p>
+                    </div>
+                    <div class="flex items-center space-x-2">
+                        <span class="status-dot bg-wind-success glow-green"></span>
+                        <span class="text-sm text-wind-success">运行中</span>
+                        <span class="text-sm text-wind-text-dim ml-2">|</span>
+                        <span class="text-sm text-wind-text-dim ml-2">转速 14.2 rpm</span>
+                    </div>
+                </div>
+                
+                <!-- Turbine Visualization -->
+                <div class="relative h-96 flex items-center justify-center bg-gradient-to-b from-wind-darker to-wind-card rounded-xl overflow-hidden">
+                    <!-- Grid background -->
+                    <div class="absolute inset-0 grid-bg opacity-30"></div>
+                    
+                    <!-- Sky gradient -->
+                    <div class="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-wind-darker"></div>
+                    
+                    <!-- Wind Turbine SVG -->
+                    <svg viewBox="0 0 400 400" class="relative z-10 w-full h-full max-w-md">
+                        <!-- Ground -->
+                        <rect x="0" y="380" width="400" height="20" fill="rgba(26, 58, 92, 0.3)" />
+                        
+                        <!-- Tower -->
+                        <polygon points="190,380 210,380 205,80 195,80" fill="url(#towerGradient)" stroke="#1a3a5c" stroke-width="1"/>
+                        
+                        <!-- Tower segments -->
+                        <line x1="193" y1="150" x2="207" y2="150" stroke="#1a3a5c" stroke-width="0.5" opacity="0.5"/>
+                        <line x1="192" y1="220" x2="208" y2="220" stroke="#1a3a5c" stroke-width="0.5" opacity="0.5"/>
+                        <line x1="191" y1="290" x2="209" y2="290" stroke="#1a3a5c" stroke-width="0.5" opacity="0.5"/>
+                        
+                        <!-- Nacelle -->
+                        <rect x="180" y="70" width="40" height="20" rx="4" fill="url(#nacelleGradient)" stroke="#1a3a5c" stroke-width="1"/>
+                        
+                        <!-- Hub -->
+                        <circle cx="200" cy="80" r="8" fill="#2a4a6c" stroke="#1a3a5c" stroke-width="1"/>
+                        
+                        <!-- Blades (rotating) -->
+                        <g class="turbine-blade" style="transform-origin: 200px 80px;">
+                            <!-- Blade 1 -->
+                            <path d="M 200,80 Q 195,40 198,10 Q 200,5 202,10 Q 205,40 200,80" fill="url(#bladeGradient)" stroke="#1a3a5c" stroke-width="0.5"/>
+                            <!-- Blade 2 -->
+                            <path d="M 200,80 Q 235,95 265,105 Q 270,108 268,112 Q 235,105 200,80" fill="url(#bladeGradient)" stroke="#1a3a5c" stroke-width="0.5" transform="rotate(120 200 80)"/>
+                            <!-- Blade 3 -->
+                            <path d="M 200,80 Q 165,95 135,105 Q 130,108 132,112 Q 165,105 200,80" fill="url(#bladeGradient)" stroke="#1a3a5c" stroke-width="0.5" transform="rotate(240 200 80)"/>
+                        </g>
+                        
+                        <!-- Defect markers -->
+                        <g class="defect-marker">
+                            <circle cx="200" cy="180" r="6" fill="#ff5252" opacity="0.8"/>
+                            <circle cx="200" cy="180" r="10" fill="none" stroke="#ff5252" stroke-width="1" opacity="0.5"/>
+                        </g>
+                        <g class="defect-marker" style="animation-delay: 0.5s">
+                            <circle cx="198" cy="280" r="5" fill="#ffab40" opacity="0.8"/>
+                            <circle cx="198" cy="280" r="9" fill="none" stroke="#ffab40" stroke-width="1" opacity="0.5"/>
+                        </g>
+                        
+                        <!-- Robot position indicator -->
+                        <g>
+                            <rect x="194" y="220" width="12" height="8" rx="2" fill="#00d4ff" opacity="0.9"/>
+                            <circle cx="200" cy="224" r="2" fill="#fff"/>
+                            <text x="215" y="228" fill="#00d4ff" font-size="10" font-family="Inter">R-02</text>
+                        </g>
+                        
+                        <!-- Scan line effect -->
+                        <rect x="180" y="70" width="40" height="310" fill="url(#scanGradient)" opacity="0.3">
+                            <animate attributeName="y" from="70" to="380" dur="3s" repeatCount="indefinite"/>
+                        </rect>
+                        
+                        <!-- Gradients -->
+                        <defs>
+                            <linearGradient id="towerGradient" x1="0%" y1="0%" x2="100%" y2="0%">
+                                <stop offset="0%" style="stop-color:#1a3a5c"/>
+                                <stop offset="50%" style="stop-color:#2a5a8c"/>
+                                <stop offset="100%" style="stop-color:#1a3a5c"/>
+                            </linearGradient>
+                            <linearGradient id="nacelleGradient" x1="0%" y1="0%" x2="0%" y2="100%">
+                                <stop offset="0%" style="stop-color:#2a4a6c"/>
+                                <stop offset="100%" style="stop-color:#1a3a5c"/>
+                            </linearGradient>
+                            <linearGradient id="bladeGradient" x1="0%" y1="0%" x2="100%" y2="0%">
+                                <stop offset="0%" style="stop-color:#e0f2ff;stop-opacity:0.9"/>
+                                <stop offset="100%" style="stop-color:#7a9cc6;stop-opacity:0.7"/>
+                            </linearGradient>
+                            <linearGradient id="scanGradient" x1="0%" y1="0%" x2="0%" y2="100%">
+                                <stop offset="0%" style="stop-color:#00d4ff;stop-opacity:0"/>
+                                <stop offset="50%" style="stop-color:#00d4ff;stop-opacity:0.3"/>
+                                <stop offset="100%" style="stop-color:#00d4ff;stop-opacity:0"/>
+                            </linearGradient>
+                        </defs>
+                    </svg>
+                    
+                    <!-- Info overlay -->
+                    <div class="absolute top-4 left-4 glass-card rounded-xl p-3 text-xs space-y-1">
+                        <div class="flex items-center space-x-2">
+                            <span class="w-3 h-3 rounded-full bg-wind-danger defect-marker"></span>
+                            <span class="text-wind-text">严重缺陷 · 塔筒中部</span>
+                        </div>
+                        <div class="flex items-center space-x-2">
+                            <span class="w-3 h-3 rounded-full bg-wind-warning defect-marker"></span>
+                            <span class="text-wind-text">一般缺陷 · 塔筒下部</span>
+                        </div>
+                        <div class="flex items-center space-x-2">
+                            <span class="w-3 h-3 rounded bg-wind-accent"></span>
+                            <span class="text-wind-text">爬壁机器人 R-02</span>
+                        </div>
+                    </div>
+                    
+                    <!-- Position info -->
+                    <div class="absolute bottom-4 right-4 glass-card rounded-xl p-3 text-xs">
+                        <p class="text-wind-text-dim mb-1">机器人当前位置</p>
+                        <p class="text-wind-accent font-mono">高度: 22.0m | 角度: 45°</p>
+                    </div>
+                </div>
+                
+                <!-- Component status -->
+                <div class="grid grid-cols-4 gap-3 mt-4">
+                    <div class="glass-card rounded-lg p-3 text-center">
+                        <i class="fas fa-fan text-wind-accent mb-1"></i>
+                        <p class="text-xs text-wind-text-dim">叶轮系统</p>
+                        <p class="text-sm text-wind-success">正常</p>
+                    </div>
+                    <div class="glass-card rounded-lg p-3 text-center">
+                        <i class="fas fa-cog text-wind-accent mb-1"></i>
+                        <p class="text-xs text-wind-text-dim">齿轮箱</p>
+                        <p class="text-sm text-wind-success">正常</p>
+                    </div>
+                    <div class="glass-card rounded-lg p-3 text-center">
+                        <i class="fas fa-bolt text-wind-accent mb-1"></i>
+                        <p class="text-xs text-wind-text-dim">发电机</p>
+                        <p class="text-sm text-wind-warning">关注</p>
+                    </div>
+                    <div class="glass-card rounded-lg p-3 text-center">
+                        <i class="fas fa-circle-notch text-wind-accent mb-1"></i>
+                        <p class="text-xs text-wind-text-dim">塔筒结构</p>
+                        <p class="text-sm text-wind-danger">缺陷</p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Robot Status Panel -->
+            <div class="col-span-4 space-y-6">
+                <!-- Robot Status -->
+                <div class="glass-card rounded-2xl p-5 animate-slide-up" style="animation-delay: 0.5s">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="text-lg font-semibold text-white">爬壁机器人</h3>
+                        <span class="text-xs text-wind-accent bg-wind-accent bg-opacity-10 px-2 py-1 rounded-full">3台在线</span>
+                    </div>
+                    
+                    <!-- Robot List -->
+                    <div class="space-y-3">
+                        <div class="glass-card-hover rounded-xl p-4 border border-wind-border cursor-pointer">
+                            <div class="flex items-center justify-between mb-2">
+                                <div class="flex items-center space-x-2">
+                                    <div class="w-8 h-8 rounded-lg bg-wind-accent bg-opacity-20 flex items-center justify-center">
+                                        <i class="fas fa-robot text-wind-accent text-sm"></i>
+                                    </div>
+                                    <div>
+                                        <p class="text-sm font-medium text-white">R-01</p>
+                                        <p class="text-xs text-wind-text-dim">WT-012 · 巡检中</p>
+                                    </div>
+                                </div>
+                                <span class="status-dot bg-wind-success glow-green"></span>
+                            </div>
+                            <div class="space-y-1.5">
+                                <div class="flex justify-between text-xs">
+                                    <span class="text-wind-text-dim">电量</span>
+                                    <span class="text-wind-text">87%</span>
+                                </div>
+                                <div class="progress-bar">
+                                    <div class="progress-fill bg-wind-success" style="width: 87%"></div>
+                                </div>
+                            </div>
+                            <div class="flex items-center justify-between mt-2 text-xs text-wind-text-dim">
+                                <span><i class="fas fa-arrow-up mr-1"></i>高度 45.2m</span>
+                                <span><i class="fas fa-clock mr-1"></i>剩余 2h 15m</span>
+                            </div>
+                        </div>
+                        
+                        <div class="glass-card-hover rounded-xl p-4 border border-wind-accent border-opacity-30 cursor-pointer glow-blue">
+                            <div class="flex items-center justify-between mb-2">
+                                <div class="flex items-center space-x-2">
+                                    <div class="w-8 h-8 rounded-lg bg-wind-accent bg-opacity-20 flex items-center justify-center">
+                                        <i class="fas fa-robot text-wind-accent text-sm"></i>
+                                    </div>
+                                    <div>
+                                        <p class="text-sm font-medium text-white">R-02</p>
+                                        <p class="text-xs text-wind-text-dim">WT-024 · 缺陷复查</p>
+                                    </div>
+                                </div>
+                                <span class="status-dot bg-wind-accent glow-blue"></span>
+                            </div>
+                            <div class="space-y-1.5">
+                                <div class="flex justify-between text-xs">
+                                    <span class="text-wind-text-dim">电量</span>
+                                    <span class="text-wind-text">62%</span>
+                                </div>
+                                <div class="progress-bar">
+                                    <div class="progress-fill bg-wind-accent" style="width: 62%"></div>
+                                </div>
+                            </div>
+                            <div class="flex items-center justify-between mt-2 text-xs text-wind-text-dim">
+                                <span><i class="fas fa-arrow-up mr-1"></i>高度 22.0m</span>
+                                <span><i class="fas fa-clock mr-1"></i>剩余 1h 30m</span>
+                            </div>
+                        </div>
+                        
+                        <div class="glass-card-hover rounded-xl p-4 border border-wind-border cursor-pointer">
+                            <div class="flex items-center justify-between mb-2">
+                                <div class="flex items-center space-x-2">
+                                    <div class="w-8 h-8 rounded-lg bg-wind-warning bg-opacity-20 flex items-center justify-center">
+                                        <i class="fas fa-robot text-wind-warning text-sm"></i>
+                                    </div>
+                                    <div>
+                                        <p class="text-sm font-medium text-white">R-03</p>
+                                        <p class="text-xs text-wind-text-dim">WT-036 · 返回中</p>
+                                    </div>
+                                </div>
+                                <span class="status-dot bg-wind-warning glow-orange"></span>
+                            </div>
+                            <div class="space-y-1.5">
+                                <div class="flex justify-between text-xs">
+                                    <span class="text-wind-text-dim">电量</span>
+                                    <span class="text-wind-text">23%</span>
+                                </div>
+                                <div class="progress-bar">
+                                    <div class="progress-fill bg-wind-warning" style="width: 23%"></div>
+                                </div>
+                            </div>
+                            <div class="flex items-center justify-between mt-2 text-xs text-wind-text-dim">
+                                <span><i class="fas fa-arrow-down mr-1"></i>高度 8.5m</span>
+                                <span><i class="fas fa-clock mr-1"></i>充电中</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Quick Actions -->
+                <div class="glass-card rounded-2xl p-5 animate-slide-up" style="animation-delay: 0.6s">
+                    <h3 class="text-lg font-semibold text-white mb-4">快捷操作</h3>
+                    <div class="grid grid-cols-2 gap-3">
+                        <button class="glass-card-hover rounded-xl p-4 text-center border border-wind-border transition-all hover:border-wind-accent">
+                            <i class="fas fa-paper-plane text-wind-accent text-xl mb-2"></i>
+                            <p class="text-sm text-white">远程调度</p>
+                        </button>
+                        <button class="glass-card-hover rounded-xl p-4 text-center border border-wind-border transition-all hover:border-wind-accent">
+                            <i class="fas fa-camera text-wind-accent text-xl mb-2"></i>
+                            <p class="text-sm text-white">实时图传</p>
+                        </button>
+                        <button class="glass-card-hover rounded-xl p-4 text-center border border-wind-border transition-all hover:border-wind-accent">
+                            <i class="fas fa-map-marked-alt text-wind-accent text-xl mb-2"></i>
+                            <p class="text-sm text-white">路径规划</p>
+                        </button>
+                        <button class="glass-card-hover rounded-xl p-4 text-center border border-wind-border transition-all hover:border-wind-accent">
+                            <i class="fas fa-file-medical text-wind-accent text-xl mb-2"></i>
+                            <p class="text-sm text-white">生成报告</p>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Defect Detection & AI Diagnosis -->
+        <div class="grid grid-cols-12 gap-6 mb-6">
+            
+            <!-- Defect Detection Results -->
+            <div class="col-span-7 glass-card rounded-2xl p-6 animate-slide-up" style="animation-delay: 0.7s">
+                <div class="flex items-center justify-between mb-4">
+                    <div>
+                        <h3 class="text-lg font-semibold text-white">缺陷检测结果</h3>
+                        <p class="text-sm text-wind-text-dim">基于爬壁机器人R-02传回数据 · 实时分析</p>
+                    </div>
+                    <div class="flex items-center space-x-2">
+                        <button class="text-xs text-wind-text-dim hover:text-wind-accent px-3 py-1.5 rounded-lg border border-wind-border hover:border-wind-accent transition-colors">
+                            <i class="fas fa-filter mr-1"></i>筛选
+                        </button>
+                        <button class="text-xs text-wind-accent px-3 py-1.5 rounded-lg border border-wind-accent hover:bg-wind-accent hover:bg-opacity-10 transition-colors">
+                            <i class="fas fa-sync-alt mr-1"></i>刷新
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Defect List -->
+                <div class="space-y-3">
+                    <!-- Critical Defect -->
+                    <div class="glass-card-hover rounded-xl p-4 border-l-4 border-l-wind-danger border border-wind-border">
+                        <div class="flex items-start justify-between">
+                            <div class="flex items-start space-x-3">
+                                <div class="w-10 h-10 rounded-lg bg-wind-danger bg-opacity-20 flex items-center justify-center flex-shrink-0">
+                                    <i class="fas fa-exclamation-circle text-wind-danger"></i>
+                                </div>
+                                <div>
+                                    <div class="flex items-center space-x-2 mb-1">
+                                        <h4 class="text-sm font-semibold text-white">塔筒焊缝裂纹</h4>
+                                        <span class="text-xs text-wind-danger bg-wind-danger bg-opacity-10 px-2 py-0.5 rounded-full">严重</span>
+                                        <span class="text-xs text-wind-text-dim">CONF: 96.8%</span>
+                                    </div>
+                                    <p class="text-xs text-wind-text-dim mb-2">位置: 塔筒中段 · 高度22.0m · 方位角45° · 长度约15cm</p>
+                                    <div class="flex items-center space-x-3 text-xs">
+                                        <span class="text-wind-text-dim"><i class="fas fa-clock mr-1"></i>2024-01-15 14:23</span>
+                                        <span class="text-wind-text-dim"><i class="fas fa-robot mr-1"></i>R-02</span>
+                                        <button class="text-wind-accent hover:underline">查看详情 →</button>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="flex space-x-1">
+                                <button class="w-8 h-8 rounded-lg hover:bg-wind-card flex items-center justify-center text-wind-text-dim hover:text-white transition-colors">
+                                    <i class="fas fa-eye text-xs"></i>
+                                </button>
+                                <button class="w-8 h-8 rounded-lg hover:bg-wind-card flex items-center justify-center text-wind-text-dim hover:text-white transition-colors">
+                                    <i class="fas fa-download text-xs"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Warning Defect -->
+                    <div class="glass-card-hover rounded-xl p-4 border-l-4 border-l-wind-warning border border-wind-border">
+                        <div class="flex items-start justify-between">
+                            <div class="flex items-start space-x-3">
+                                <div class="w-10 h-10 rounded-lg bg-wind-warning bg-opacity-20 flex items-center justify-center flex-shrink-0">
+                                    <i class="fas fa-exclamation-triangle text-wind-warning"></i>
+                                </div>
+                                <div>
+                                    <div class="flex items-center space-x-2 mb-1">
+                                        <h4 class="text-sm font-semibold text-white">表面涂层剥落</h4>
+                                        <span class="text-xs text-wind-warning bg-wind-warning bg-opacity-10 px-2 py-0.5 rounded-full">中等</span>
+                                        <span class="text-xs text-wind-text-dim">CONF: 89.2%</span>
+                                    </div>
+                                    <p class="text-xs text-wind-text-dim mb-2">位置: 塔筒下段 · 高度8.5m · 方位角180° · 面积约25cm²</p>
+                                    <div class="flex items-center space-x-3 text-xs">
+                                        <span class="text-wind-text-dim"><i class="fas fa-clock mr-1"></i>2024-01-15 14:35</span>
+                                        <span class="text-wind-text-dim"><i class="fas fa-robot mr-1"></i>R-02</span>
+                                        <button class="text-wind-accent hover:underline">查看详情 →</button>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="flex space-x-1">
+                                <button class="w-8 h-8 rounded-lg hover:bg-wind-card flex items-center justify-center text-wind-text-dim hover:text-white transition-colors">
+                                    <i class="fas fa-eye text-xs"></i>
+                                </button>
+                                <button class="w-8 h-8 rounded-lg hover:bg-wind-card flex items-center justify-center text-wind-text-dim hover:text-white transition-colors">
+                                    <i class="fas fa-download text-xs"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Minor Defect -->
+                    <div class="glass-card-hover rounded-xl p-4 border-l-4 border-l-wind-accent border border-wind-border">
+                        <div class="flex items-start justify-between">
+                            <div class="flex items-start space-x-3">
+                                <div class="w-10 h-10 rounded-lg bg-wind-accent bg-opacity-20 flex items-center justify-center flex-shrink-0">
+                                    <i class="fas fa-info-circle text-wind-accent"></i>
+                                </div>
+                                <div>
+                                    <div class="flex items-center space-x-2 mb-1">
+                                        <h4 class="text-sm font-semibold text-white">螺栓轻微锈蚀</h4>
+                                        <span class="text-xs text-wind-accent bg-wind-accent bg-opacity-10 px-2 py-0.5 rounded-full">轻微</span>
+                                        <span class="text-xs text-wind-text-dim">CONF: 78.5%</span>
+                                    </div>
+                                    <p class="text-xs text-wind-text-dim mb-2">位置: 塔筒法兰连接处 · 高度40.0m · 方位角270° · 3颗螺栓</p>
+                                    <div class="flex items-center space-x-3 text-xs">
+                                        <span class="text-wind-text-dim"><i class="fas fa-clock mr-1"></i>2024-01-15 14:12</span>
+                                        <span class="text-wind-text-dim"><i class="fas fa-robot mr-1"></i>R-02</span>
+                                        <button class="text-wind-accent hover:underline">查看详情 →</button>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="flex space-x-1">
+                                <button class="w-8 h-8 rounded-lg hover:bg-wind-card flex items-center justify-center text-wind-text-dim hover:text-white transition-colors">
+                                    <i class="fas fa-eye text-xs"></i>
+                                </button>
+                                <button class="w-8 h-8 rounded-lg hover:bg-wind-card flex items-center justify-center text-wind-text-dim hover:text-white transition-colors">
+                                    <i class="fas fa-download text-xs"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Summary -->
+                <div class="mt-4 grid grid-cols-3 gap-3">
+                    <div class="glass-card rounded-lg p-3 text-center">
+                        <p class="text-2xl font-bold text-wind-danger">1</p>
+                        <p class="text-xs text-wind-text-dim">严重缺陷</p>
+                    </div>
+                    <div class="glass-card rounded-lg p-3 text-center">
+                        <p class="text-2xl font-bold text-wind-warning">1</p>
+                        <p class="text-xs text-wind-text-dim">中等缺陷</p>
+                    </div>
+                    <div class="glass-card rounded-lg p-3 text-center">
+                        <p class="text-2xl font-bold text-wind-accent">1</p>
+                        <p class="text-xs text-wind-text-dim">轻微缺陷</p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- AI Diagnosis Panel -->
+            <div class="col-span-5 glass-card rounded-2xl p-6 animate-slide-up" style="animation-delay: 0.8s">
+                <div class="flex items-center justify-between mb-4">
+                    <div class="flex items-center space-x-3">
+                        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-purple-500 to-purple-700 flex items-center justify-center">
+                            <i class="fas fa-brain text-white"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-lg font-semibold text-white">AI智能诊断</h3>
+                            <p class="text-xs text-wind-text-dim">WindGPT-4.0 · 大模型分析引擎</p>
+                        </div>
+                    </div>
+                    <span class="text-xs text-wind-success bg-wind-success bg-opacity-10 px-2 py-1 rounded-full">
+                        <span class="status-dot bg-wind-success" style="margin-right: 4px;"></span>已连接
+                    </span>
+                </div>
+                
+                <!-- AI Report Content -->
+                <div class="glass-card rounded-xl p-4 mb-4 max-h-64 overflow-y-auto">
+                    <div class="space-y-3 text-sm">
+                        <div class="flex items-start space-x-2">
+                            <i class="fas fa-circle text-wind-accent text-xs mt-1.5"></i>
+                            <div>
+                                <p class="text-white font-medium mb-1">综合诊断报告</p>
+                                <p class="text-wind-text-dim text-xs leading-relaxed">
+                                    基于爬壁机器人R-02采集的图像和传感器数据，结合历史运维记录，对机组WT-024进行综合分析。检测到3处缺陷，其中1处严重需立即处理。
+                                </p>
+                            </div>
+                        </div>
+                        
+                        <div class="border-t border-wind-border pt-3">
+                            <p class="text-white font-medium mb-2">关键发现</p>
+                            <div class="space-y-2 text-xs text-wind-text-dim">
+                                <p>• <span class="text-wind-danger">塔筒焊缝裂纹</span>：位于塔筒中段22m处，裂纹长度约15cm，深度待确认。建议立即停机检修，避免裂纹扩展导致结构失效。</p>
+                                <p>• <span class="text-wind-warning">涂层剥落</span>：塔筒下段8.5m处，面积25cm²。建议在下次定期维护时进行防腐处理。</p>
+                                <p>• <span class="text-wind-accent">螺栓锈蚀</span>：法兰连接处3颗螺栓轻微锈蚀，暂不影响运行，建议纳入观察清单。</p>
+                            </div>
+                        </div>
+                        
+                        <div class="border-t border-wind-border pt-3">
+                            <p class="text-white font-medium mb-2">维修建议</p>
+                            <div class="space-y-2 text-xs text-wind-text-dim">
+                                <p>1. 立即安排专业团队对焊缝裂纹进行无损检测（UT/MT）</p>
+                                <p>2. 根据检测结果制定修复方案（焊接补强/碳纤维加固）</p>
+                                <p>3. 修复后安排复检，确认缺陷已消除</p>
+                                <p>4. 预估维修时间：4-6小时 · 预估费用：¥15,000-25,000</p>
+                            </div>
+                        </div>
+                        
+                        <div class="border-t border-wind-border pt-3">
+                            <p class="text-white font-medium mb-2">风险评估</p>
+                            <div class="flex items-center space-x-2">
+                                <div class="flex-1">
+                                    <div class="flex justify-between text-xs mb-1">
+                                        <span class="text-wind-text-dim">结构安全风险</span>
+                                        <span class="text-wind-danger">高</span>
+                                    </div>
+                                    <div class="progress-bar">
+                                        <div class="progress-fill bg-wind-danger" style="width: 85%"></div>
+                                    </div>
+                                </div>
+                                <div class="flex-1">
+                                    <div class="flex justify-between text-xs mb-1">
+                                        <span class="text-wind-text-dim">停机损失风险</span>
+                                        <span class="text-wind-warning">中</span>
+                                    </div>
+                                    <div class="progress-bar">
+                                        <div class="progress-fill bg-wind-warning" style="width: 55%"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- AI Chat Input -->
+                <div class="glass-card rounded-xl p-3">
+                    <div class="flex items-center space-x-2">
+                        <input type="text" placeholder="向AI助手提问..." class="flex-1 bg-transparent text-sm text-white placeholder-wind-text-dim outline-none">
+                        <button class="w-8 h-8 rounded-lg bg-wind-accent bg-opacity-20 hover:bg-opacity-30 flex items-center justify-center transition-colors">
+                            <i class="fas fa-microphone text-wind-accent text-xs"></i>
+                        </button>
+                        <button class="w-8 h-8 rounded-lg bg-gradient-to-r from-wind-accent to-wind-accent-dim flex items-center justify-center hover:opacity-90 transition-opacity">
+                            <i class="fas fa-paper-plane text-white text-xs"></i>
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Quick Prompts -->
+                <div class="flex flex-wrap gap-2 mt-3">
+                    <button class="text-xs text-wind-text-dim hover:text-wind-accent px-3 py-1.5 rounded-full border border-wind-border hover:border-wind-accent transition-colors">
+                        生成详细报告
+                    </button>
+                    <button class="text-xs text-wind-text-dim hover:text-wind-accent px-3 py-1.5 rounded-full border border-wind-border hover:border-wind-accent transition-colors">
+                        类似案例查询
+                    </button>
+                    <button class="text-xs text-wind-text-dim hover:text-wind-accent px-3 py-1.5 rounded-full border border-wind-border hover:border-wind-accent transition-colors">
+                        维修方案建议
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Data Charts Row -->
+        <div class="grid grid-cols-12 gap-6">
+            <!-- Power Generation Chart -->
+            <div class="col-span-8 glass-card rounded-2xl p-6 animate-slide-up" style="animation-delay: 0.9s">
+                <div class="flex items-center justify-between mb-4">
+                    <div>
+                        <h3 class="text-lg font-semibold text-white">发电功率趋势</h3>
+                        <p class="text-sm text-wind-text-dim">最近24小时数据</p>
+                    </div>
+                    <div class="flex items-center space-x-2">
+                        <button class="text-xs px-3 py-1.5 rounded-lg bg-wind-accent bg-opacity-10 text-wind-accent">24H</button>
+                        <button class="text-xs px-3 py-1.5 rounded-lg text-wind-text-dim hover:text-white">7D</button>
+                        <button class="text-xs px-3 py-1.5 rounded-lg text-wind-text-dim hover:text-white">30D</button>
+                    </div>
+                </div>
+                
+                <!-- Chart -->
+                <div class="h-64 relative">
+                    <svg viewBox="0 0 800 250" class="w-full h-full">
+                        <!-- Grid lines -->
+                        <g stroke="rgba(26, 58, 92, 0.3)" stroke-width="0.5">
+                            <line x1="0" y1="50" x2="800" y2="50"/>
+                            <line x1="0" y1="100" x2="800" y2="100"/>
+                            <line x1="0" y1="150" x2="800" y2="150"/>
+                            <line x1="0" y1="200" x2="800" y2="200"/>
+                        </g>
+                        
+                        <!-- Y-axis labels -->
+                        <g fill="#7a9cc6" font-size="10" font-family="Inter">
+                            <text x="5" y="55">150 MW</text>
+                            <text x="5" y="105">100 MW</text>
+                            <text x="5" y="155">50 MW</text>
+                            <text x="5" y="205">0 MW</text>
+                        </g>
+                        
+                        <!-- Area chart -->
+                        <defs>
+                            <linearGradient id="powerGradient" x1="0%" y1="0%" x2="0%" y2="100%">
+                                <stop offset="0%" style="stop-color:#00d4ff;stop-opacity:0.4"/>
+                                <stop offset="100%" style="stop-color:#00d4ff;stop-opacity:0"/>
+                            </linearGradient>
+                        </defs>
+                        
+                        <path d="M 40,180 L 80,160 L 120,140 L 160,120 L 200,100 L 240,80 L 280,60 L 320,70 L 360,90 L 400,110 L 440,130 L 480,100 L 520,70 L 560,50 L 600,60 L 640,80 L 680,100 L 720,120 L 760,140 L 760,230 L 40,230 Z" 
+                              fill="url(#powerGradient)"/>
+                        
+                        <path d="M 40,180 L 80,160 L 120,140 L 160,120 L 200,100 L 240,80 L 280,60 L 320,70 L 360,90 L 400,110 L 440,130 L 480,100 L 520,70 L 560,50 L 600,60 L 640,80 L 680,100 L 720,120 L 760,140" 
+                              fill="none" stroke="#00d4ff" stroke-width="2"/>
+                        
+                        <!-- Data points -->
+                        <g fill="#00d4ff">
+                            <circle cx="280" cy="60" r="3"/>
+                            <circle cx="560" cy="50" r="3"/>
+                        </g>
+                        
+                        <!-- X-axis labels -->
+                        <g fill="#7a9cc6" font-size="10" font-family="Inter">
+                            <text x="40" y="245">00:00</text>
+                            <text x="200" y="245">06:00</text>
+                            <text x="400" y="245">12:00</text>
+                            <text x="600" y="245">18:00</text>
+                            <text x="760" y="245">24:00</text>
+                        </g>
+                        
+                        <!-- Current value indicator -->
+                        <line x1="560" y1="50" x2="560" y2="230" stroke="#00d4ff" stroke-width="0.5" stroke-dasharray="3,3" opacity="0.5"/>
+                        <rect x="570" y="35" width="60" height="20" rx="4" fill="#00d4ff" opacity="0.9"/>
+                        <text x="600" y="48" fill="#0a1628" font-size="10" font-family="Inter" text-anchor="middle" font-weight="bold">128.5 MW</text>
+                    </svg>
+                </div>
+                
+                <!-- Stats below chart -->
+                <div class="grid grid-cols-4 gap-4 mt-4 pt-4 border-t border-wind-border">
+                    <div>
+                        <p class="text-xs text-wind-text-dim mb-1">今日发电量</p>
+                        <p class="text-lg font-bold text-white">2,856 <span class="text-xs text-wind-text-dim">MWh</span></p>
+                    </div>
+                    <div>
+                        <p class="text-xs text-wind-text-dim mb-1">平均功率</p>
+                        <p class="text-lg font-bold text-white">118.9 <span class="text-xs text-wind-text-dim">MW</span></p>
+                    </div>
+                    <div>
+                        <p class="text-xs text-wind-text-dim mb-1">峰值功率</p>
+                        <p class="text-lg font-bold text-wind-success">142.3 <span class="text-xs text-wind-text-dim">MW</span></p>
+                    </div>
+                    <div>
+                        <p class="text-xs text-wind-text-dim mb-1">利用小时数</p>
+                        <p class="text-lg font-bold text-wind-accent">23.8 <span class="text-xs text-wind-text-dim">h</span></p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Robot Data Stream -->
+            <div class="col-span-4 glass-card rounded-2xl p-6 animate-slide-up" style="animation-delay: 1s">
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="text-lg font-semibold text-white">机器人数据流</h3>
+                    <span class="text-xs text-wind-accent data-flow px-2 py-1 rounded-full bg-wind-accent bg-opacity-10">实时</span>
+                </div>
+                
+                <!-- Data Stream -->
+                <div class="space-y-2 max-h-80 overflow-y-auto" id="data-stream">
+                    <div class="glass-card rounded-lg p-3 text-xs animate-fade-in">
+                        <div class="flex items-center justify-between mb-1">
+                            <span class="text-wind-accent font-mono">[14:42:15]</span>
+                            <span class="text-wind-success">R-02</span>
+                        </div>
+                        <p class="text-wind-text-dim">超声波检测完成 · 塔筒壁厚 18.2mm (正常)</p>
+                    </div>
+                    
+                    <div class="glass-card rounded-lg p-3 text-xs animate-fade-in">
+                        <div class="flex items-center justify-between mb-1">
+                            <span class="text-wind-accent font-mono">[14:41:58]</span>
+                            <span class="text-wind-success">R-02</span>
+                        </div>
+                        <p class="text-wind-text-dim">高清图像采集 · 分辨率 4K · 位置 22.0m/45°</p>
+                    </div>
+                    
+                    <div class="glass-card rounded-lg p-3 text-xs animate-fade-in">
+                        <div class="flex items-center justify-between mb-1">
+                            <span class="text-wind-accent font-mono">[14:41:30]</span>
+                            <span class="text-wind-warning">AI</span>
+                        </div>
+                        <p class="text-wind-text-dim">缺陷识别 · 焊缝裂纹 · 置信度 96.8%</p>
+                    </div>
+                    
+                    <div class="glass-card rounded-lg p-3 text-xs animate-fade-in">
+                        <div class="flex items-center justify-between mb-1">
+                            <span class="text-wind-accent font-mono">[14:40:45]</span>
+                            <span class="text-wind-success">R-02</span>
+                        </div>
+                        <p class="text-wind-text-dim">磁吸检测 · 焊缝区域 · 无异常磁信号</p>
+                    </div>
+                    
+                    <div class="glass-card rounded-lg p-3 text-xs animate-fade-in">
+                        <div class="flex items-center justify-between mb-1">
+                            <span class="text-wind-accent font-mono">[14:40:12]</span>
+                            <span class="text-wind-success">R-02</span>
+                        </div>
+                        <p class="text-wind-text-dim">位置更新 · 高度 22.0m · 角度 45° · 速度 0.2m/s</p>
+                    </div>
+                    
+                    <div class="glass-card rounded-lg p-3 text-xs animate-fade-in">
+                        <div class="flex items-center justify-between mb-1">
+                            <span class="text-wind-accent font-mono">[14:39:50]</span>
+                            <span class="text-wind-success">R-01</span>
+                        </div>
+                        <p class="text-wind-text-dim">开始巡检任务 · 目标 WT-012 · 预计 2h</p>
+                    </div>
+                    
+                    <div class="glass-card rounded-lg p-3 text-xs animate-fade-in">
+                        <div class="flex items-center justify-between mb-1">
+                            <span class="text-wind-accent font-mono">[14:38:30]</span>
+                            <span class="text-wind-accent">系统</span>
+                        </div>
+                        <p class="text-wind-text-dim">AI模型更新 · WindGPT-4.0.2 · 识别精度提升 2.3%</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+    </main>
+</div>
+
+<script>
+    // Update current time
+    function updateTime() {
+        const now = new Date();
+        const timeStr = now.toLocaleTimeString('zh-CN', { hour12: false });
+        document.getElementById('current-time').textContent = timeStr;
+    }
+    setInterval(updateTime, 1000);
+    updateTime();
+    
+    // Update last update time
+    let updateCounter = 0;
+    setInterval(() => {
+        updateCounter++;
+        const element = document.getElementById('last-update');
+        if (updateCounter < 60) {
+            element.textContent = `${updateCounter}秒前`;
+        } else {
+            element.textContent = `${Math.floor(updateCounter / 60)}分钟前`;
+        }
+    }, 1000);
+    
+    // Simulate data stream updates
+    const dataStream = document.getElementById('data-stream');
+    const messages = [
+        { robot: 'R-02', type: 'success', message: '温度检测 · 表面温度 23.5°C (正常)' },
+        { robot: 'AI', type: 'warning', message: '缺陷趋势分析 · 裂纹扩展速率 0.02mm/天' },
+        { robot: 'R-02', type: 'success', message: '振动检测 · 振动幅度 0.15mm/s (正常)' },
+        { robot: 'R-01', type: 'success', message: '图像采集完成 · 共128张高清图片' },
+        { robot: '系统', type: 'accent', message: '数据同步完成 · 上传 256MB 检测数据' },
+    ];
+    
+    let messageIndex = 0;
+    setInterval(() => {
+        const msg = messages[messageIndex % messages.length];
+        const now = new Date();
+        const timeStr = now.toLocaleTimeString('zh-CN', { hour12: false });
+        
+        const newEntry = document.createElement('div');
+        newEntry.className = 'glass-card rounded-lg p-3 text-xs animate-fade-in';
+        newEntry.innerHTML = `
+            <div class="flex items-center justify-between mb-1">
+                <span class="text-wind-accent font-mono">[${timeStr}]</span>
+                <span class="text-wind-${msg.type}">${msg.robot}</span>
+            </div>
+            <p class="text-wind-text-dim">${msg.message}</p>
+        `;
+        
+        dataStream.insertBefore(newEntry, dataStream.firstChild);
+        
+        // Keep only last 10 entries
+        while (dataStream.children.length > 10) {
+            dataStream.removeChild(dataStream.lastChild);
+        }
+        
+        messageIndex++;
+    }, 5000);
+    
+    // Navigation item click handler
+    document.querySelectorAll('aside nav a').forEach(item => {
+        item.addEventListener('click', function(e) {
+            e.preventDefault();
+            document.querySelectorAll('aside nav a').forEach(a => {
+                a.classList.remove('nav-item-active');
+                a.classList.add('text-wind-text-dim');
+                a.querySelector('span').classList.remove('text-white', 'font-medium');
+            });
+            this.classList.add('nav-item-active');
+            this.classList.remove('text-wind-text-dim');
+            this.querySelector('span').classList.add('text-white', 'font-medium');
+        });
+    });
+    
+    // Card hover effects
+    document.querySelectorAll('.glass-card-hover').forEach(card => {
+        card.addEventListener('mouseenter', function() {
+            this.style.transform = 'translateY(-2px)';
+        });
+        card.addEventListener('mouseleave', function() {
+            this.style.transform = 'translateY(0)';
+        });
+    });
+</script>
+
+</body>
+</html>
